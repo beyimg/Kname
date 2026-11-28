@@ -328,7 +328,7 @@
         <i>(공유+링크복사+저장 ÷ 변환. 이 숫자가 바이럴 루프의 핵심)</i>
       </div>
       <div class="list">
-        {% for k, label in [('share','공유 시트'),('copy','링크 복사'),('download','이미지 저장'),('view_share','공유 링크로 들어온 조회')] %}
+        {% for k, label in [('share','공유 시트'),('copy','링크 복사'),('download','이미지 저장'),('view_share','공유 링크로 들어온 조회 (사람)')] %}
         <div class="row">
           <div class="rank">&nbsp;</div>
           <div class="nm">{{ label }}</div>
@@ -336,7 +336,72 @@
           <div class="ct">{{ src.events.get(k, 0) }}</div>
         </div>
         {% endfor %}
+        <div class="row">
+          <div class="rank">&nbsp;</div>
+          <div class="nm" style="color:var(--faint)">↳ 봇·링크 미리보기 조회</div>
+          <div class="rb"><span style="width:0%"></span></div>
+          <div class="ct" style="color:var(--faint)">{{ src.events.get('view_share_bot', 0) }}</div>
+        </div>
       </div>
+      <div class="sub" style="color:var(--faint);font-size:11px;margin-top:6px;">
+        봇 구분은 배포 뒤 기록부터 적용됩니다(그 전 조회는 전부 '사람'에 들어 있음).
+        카톡·iMessage·디스코드 미리보기, 검색 로봇을 User-Agent 로 가려냅니다.
+      </div>
+      {% if src.view_share_by %}
+      <div class="sub" style="color:var(--faint);font-size:11.5px;margin:12px 0 6px;">
+        사람 조회의 출처 <i>(틱톡 본문 링크의 <code>?ref=tt-…</code> 가 영상별로 여기 갈립니다)</i>
+      </div>
+      <div class="list">
+        {% for r in src.view_share_by[:8] %}
+        <div class="row">
+          <div class="rank">{{ loop.index }}</div>
+          <div class="nm">{{ r.source }}</div>
+          <div class="rb"><span style="width:{{ (100 * r.count / src.view_share_by[0].count) if src.view_share_by[0].count else 0 }}%"></span></div>
+          <div class="ct">{{ r.count }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-top:26px;">이름 페이지 /name/ (최근 {{ src.window or 30 }}일)</div>
+  <div class="grid2" style="display:flex;gap:16px;align-items:flex-start;margin-bottom:12px;">
+    <div style="flex:1;">
+      <div class="sub" style="color:var(--faint);font-size:11.5px;margin-bottom:6px;">
+        어디서 이름 페이지에 왔나 — 사람 {{ src.name_page_views }}건{% if src.name_page_views_bot %} · 봇 {{ src.name_page_views_bot }}건{% endif %}
+        <i>(검색 색인이 잡히면 google.com 이 늘어납니다)</i>
+      </div>
+      {% if src.name_page_by %}
+      <div class="list">
+        {% for r in src.name_page_by[:10] %}
+        <div class="row">
+          <div class="rank">{{ loop.index }}</div>
+          <div class="nm">{{ r.source }}</div>
+          <div class="rb"><span style="width:{{ (100 * r.count / src.name_page_by[0].count) if src.name_page_by[0].count else 0 }}%"></span></div>
+          <div class="ct">{{ r.count }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty">아직 기록이 없습니다</div>{% endif %}
+    </div>
+    <div style="flex:1;">
+      <div class="sub" style="color:var(--faint);font-size:11.5px;margin-bottom:6px;">
+        이름 페이지에서 변환까지 간 사람 — {{ src.name_page_conv_total }}건, 원래 출처별
+        <i>(배포 뒤 방문부터 출처가 붙습니다. 그 전 것은 '(출처 모름)')</i>
+      </div>
+      {% if src.name_page_conv %}
+      <div class="list">
+        {% for r in src.name_page_conv[:10] %}
+        <div class="row">
+          <div class="rank">{{ loop.index }}</div>
+          <div class="nm">{{ r.source }}</div>
+          <div class="rb"><span style="width:{{ (100 * r.count / src.name_page_conv[0].count) if src.name_page_conv[0].count else 0 }}%"></span></div>
+          <div class="ct">{{ r.count }}<small style="color:var(--faint)"> · 신규 {{ r.new }}</small></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty">아직 기록이 없습니다</div>{% endif %}
     </div>
   </div>
 

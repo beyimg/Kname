@@ -101,8 +101,15 @@
     });
     return out;
   }
+  function wordRects(doc, el){                                      // 띄어쓰기로 나눈 낱말마다 상자 하나(음차 줄 "셀레나 고메스" → [셀레나],[고메스])
+    if(!el) return [];
+    var txt = el.textContent, out = [], re = /\S+/g, m;
+    while((m = re.exec(txt))){ var rs = charRangeRects(doc, el, m.index, m.index + m[0].length); if(rs.length) out.push(rs[0]); }
+    return out;
+  }
   function layoutOf(doc){                                           // 결과 카드 앞면
     return { kr: rectsOf(doc, '.face-front .kn-kr'),
+             tl: wordRects(doc, doc.querySelector('.face-front .translit-kr')),
              rom: rectOf(doc.querySelector('.face-front .romanized')),
              meaning: rectOf(doc.querySelector('.face-front .meaning')),
              meaningLines: lineRects(doc, doc.querySelector('.face-front .meaning')),

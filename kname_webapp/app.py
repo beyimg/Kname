@@ -1595,7 +1595,7 @@ BUDGET = DailyBudget(
 # 사전·캐시에 있는 이름은 세지 않으므로 상한에 걸려도 아는 이름은 계속 된다.
 IP_BUDGET = PerIpDailyBudget(
     os.path.join(CACHE_DIR, 'ip_budget.json'),
-    daily_max=int(os.environ.get('IP_DAILY_NEW_MAX', 4)),
+    daily_max=int(os.environ.get('IP_DAILY_NEW_MAX', 8)),   # 2026-11-07: 4 → 8 (가족 이름을 넣다 막히는 사람이 30일간 48회)
 )
 # 발음(TTS) 하루 생성 상한 — 봇이 발음을 무한 생성하는 것 방지
 TTS_BUDGET = DailyBudget(
@@ -1795,6 +1795,28 @@ def _remember_source(resp):
     return resp
 
 
+# 링크 미리보기·검색 로봇 — 공유 링크 조회를 '사람'과 나눠 센다(2026-11-07). UA 가 없어도 봇으로 본다.
+_BOT_UA_RE = re.compile(r'bot|crawl|spider|slurp|preview|fetch|scrap|facebookexternalhit|facebot|twitterbot|discordapp|telegram|whatsapp|'
+                        r'kakaotalk|line/|skypeuripreview|slack|linkedin|pinterest|embedly|quora|vkshare|curl/|wget|python-|go-http|okhttp|'
+                        r'java/|headlesschrome|phantomjs|lighthouse|pagespeed|bytespider|petal|yandex|duckduck|applebot|bingbot|googlebot|'
+                        r'ahrefs|semrush|mj12|dotbot|screaming', re.I)
+
+
+def _is_bot():
+    ua = request.headers.get('User-Agent', '')
+    return (not ua) or bool(_BOT_UA_RE.search(ua))
+
+
+def _short_host(src):
+    """'ref:www.google.com' → 'google.com' (이름 페이지 출처 표기용, 짧게)"""
+    s = src or ''
+    if s.startswith('ref:'):
+        s = s[4:]
+    if s.startswith('www.'):
+        s = s[4:]
+    return s or 'direct'
+
+
 def _is_external_visit():
     """공유 링크를 눌러 들어온 조회인지 — Referer 가 우리 사이트가 아닐 때.
 
@@ -1876,7 +1898,9 @@ def name_page(first, last=''):
     if _is_external_visit():
         # 변환 직후의 PRG 이동은 Referer 가 우리 사이트라 여기 안 걸린다.
         # 남는 것은 공유 링크를 눌러 들어온 사람 — 바이럴 루프가 도는지의 증거.
-        STATS.record_event('view_share', _source_cookie() or _detect_source() or 'link',
+        # 링크 미리보기 봇·검색 로봇은 view_share_bot 으로 따로(2026-11-07) — 사람 수만 보기 위해.
+        STATS.record_event('view_share_bot' if _is_bot() else 'view_share',
+                           _detect_source() or _source_cookie() or 'link',   # ?ref=tt-… 가 있으면 그것(영상별 유입), 없으면 첫 방문 쿠키
                            data.get('full_hangul', ''))
     return _remember_source(resp)
 
@@ -1967,7 +1991,14 @@ def seo_name_page(first):
     resp = make_response(html)
     resp.headers['Cache-Control'] = f'public, max-age={_NAME_PAGE_CACHE_S}'
     if _is_external_visit():
-        STATS.record_event('view_name_page', _detect_source() or 'direct', data.get('given', ''))
+        origin = _detect_source() or 'direct'
+        STATS.record_event('view_name_page_bot' if _is_bot() else 'view_name_page', origin, data.get('given', ''))
+        # 이름 페이지에서 변환까지 간 사람의 원래 출처(구글 등)를 남긴다(2026-11-07): 쿠키 'name-page:google.com'.
+        # 전에는 CTA 의 ?ref=name-page 만 남아 어디서 왔는지 몰랐다. 이미 쿠키가 있으면 그대로(첫 방문 기준).
+        if not _is_bot() and not request.cookies.get('src'):
+            resp.set_cookie('src', _SRC_RE.sub('', 'name-page:' + _short_host(origin))[:_SRC_MAX],
+                            max_age=60 * 60 * 24 * 30, samesite='Lax')
+            resp.headers['Cache-Control'] = 'private, no-store'   # 쿠키를 심은 응답은 CDN·브라우저가 공유 캐시하면 안 된다
     return resp
 
 

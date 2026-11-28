@@ -185,6 +185,20 @@ class Stats:
                 out['shares'] = shares
                 out['share_rate'] = (round(100.0 * shares / out['total'], 1)
                                      if out['total'] else None)
+                # 사람 조회의 출처별(공유 링크·영상 본문 링크 ?ref=tt-… 가 여기 갈린다) — 2026-11-07
+                by = lambda kind: [{'source': r[0] or 'link', 'count': r[1]} for r in cur.execute(
+                    'SELECT COALESCE(NULLIF(source,""),"link") s, COUNT(*) n FROM event WHERE ts>=? AND kind=? '
+                    'GROUP BY s ORDER BY n DESC LIMIT ?', (since, kind, top_n)).fetchall()]
+                out['view_share_by'] = by('view_share')
+                # 이름 페이지(/name/): 조회 출처별 + 거기서 이어진 변환(쿠키 'name-page:<출처>')
+                out['name_page_views'] = out['events'].get('view_name_page', 0)
+                out['name_page_views_bot'] = out['events'].get('view_name_page_bot', 0)
+                out['name_page_by'] = by('view_name_page')
+                np_rows = cur.execute(
+                    'SELECT source, COUNT(*) n, SUM(is_new) new FROM conv WHERE ts>=? AND ok=1 AND source LIKE "name-page%" '
+                    'GROUP BY source ORDER BY n DESC', (since,)).fetchall()
+                out['name_page_conv'] = [{'source': (r[0].split(':', 1)[1] if ':' in r[0] else '(출처 모름)'), 'count': r[1], 'new': r[2] or 0} for r in np_rows]
+                out['name_page_conv_total'] = sum(r[1] for r in np_rows)
             return out
         except Exception as e:
             import sys
