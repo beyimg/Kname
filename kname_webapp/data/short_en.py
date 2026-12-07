@@ -23,6 +23,9 @@ SHORT_EN = {
     '해성': 'Someone wise who sets an example',
     '해일': 'A bright example to others',
 
+    # 鷺夽 — 설명문이 순우리말 '이로운'을 먼저 말해서 '세상에 이로운 사람'이 뽑혔다. 한자 뜻(백로·높다)으로 쓴다(2026-12-07)
+    '로운': 'Someone graceful as a heron, soaring high',
+
     # 智·慧 (지혜) 가 겹치는 이름
     '지혜': 'Wisdom itself, written twice over',
     '예지': 'Someone bright with clear wisdom',
