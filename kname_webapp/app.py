@@ -2066,6 +2066,7 @@ def demo_page():
         'card_s': _num('card', 2.0, 0.5, 12),       # 인트로·아웃트로 문구 초
         # 입력 화면에서 상단 소개(hero·intro)를 숨기고 입력 카드만 가운데 보여준다.
         'clean': request.args.get('clean', '1') != '0',
+        'theme': (request.args.get('theme') or '').strip().lower()[:20],   # 영상 테마(xmas·doom: /static/<theme>/theme.css 를 결과 페이지에 얹는다, 2026-12-07·09)
         # 소리를 낼 수 없는 환경(자동 녹화기)에서 발음 자리를 비워 두는 초. 이름 순서대로
         # 쉼표 목록. 나중에 그 자리에 mp3 를 얹는다(tools/make_demo_audio.py 참고).
         'saydur': [max(0.0, min(8.0, float(x))) for x in

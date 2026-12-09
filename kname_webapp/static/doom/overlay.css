@@ -1,0 +1,42 @@
+/* 영상 오버레이(tools/video/overlay.html)의 "둠스데이" 테마 — body.theme-doom 일 때만. 2026-12-09
+   홍보물 톤(짙은 에메랄드·초록 빛·금/은)만. 공식 로고·글꼴·포스터·마스크 이미지는 쓰지 않는다. */
+@font-face{font-family:'DCinzel';src:url(cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;}
+@font-face{font-family:'DCinzel';src:url(cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;}
+@font-face{font-family:'DOswald';src:url(oswald-latin-500-normal.woff2) format('woff2');font-weight:500;}
+body.theme-doom #snowL{display:block;pointer-events:none;}
+body.theme-doom #snowL .sn{position:absolute;inset:-60px;background-image:url(motes.svg);background-repeat:repeat;mix-blend-mode:screen;}
+body.theme-doom #snowL .sn.a{background-size:420px 420px;opacity:.55;}
+body.theme-doom #snowL .sn.b{background-size:260px 260px;opacity:.35;filter:blur(.8px);}
+/* 훅 사진은 미리 색보정해 둔 판(초록 톤·창빛)을 쓴다 — 그늘은 아래만 */
+body.theme-doom #hookMedia .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(2,8,5,.55) 100%);}
+body.theme-doom #hookMedia .capbox{left:66px;right:66px;top:1090px;border-radius:6px;padding:56px 44px 38px;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(61,255,143,.18),rgba(61,255,143,0) 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,rgba(0,0,0,0) 2px 6px),linear-gradient(165deg,#1b2622 0%,#0c1310 55%,#141e1a 100%);
+  box-shadow:0 0 0 2px rgba(201,211,207,.55),0 30px 80px rgba(0,0,0,.75),0 0 110px rgba(61,255,143,.30),inset 0 0 50px rgba(0,0,0,.6);}
+body.theme-doom #hookMedia .capbox:before{inset:18px;border:2px solid rgba(61,255,143,.55);border-radius:0;box-shadow:0 0 14px rgba(61,255,143,.25);}
+body.theme-doom .cn{position:absolute;width:58px;height:58px;border:0 solid #c9a24a;filter:drop-shadow(0 0 6px rgba(201,162,74,.6));}
+body.theme-doom .cn.tl{left:-6px;top:-6px;border-top-width:6px;border-left-width:6px;}
+body.theme-doom .cn.tr{right:-6px;top:-6px;border-top-width:6px;border-right-width:6px;}
+body.theme-doom .cn.bl{left:-6px;bottom:-6px;border-bottom-width:6px;border-left-width:6px;}
+body.theme-doom .cn.br{right:-6px;bottom:-6px;border-bottom-width:6px;border-right-width:6px;}
+body.theme-doom #hookMedia .eye{position:relative;font-family:'DCinzel',serif;font-weight:600;font-size:30px;letter-spacing:.3em;color:#c9a24a;margin-bottom:16px;}
+body.theme-doom #hookMedia .cap{font-family:'DCinzel',serif;font-weight:700;color:#dfe7e3;}
+body.theme-doom #hookMedia .cap .c1{display:block;white-space:nowrap;font-family:'DCinzel',serif;font-weight:700;font-size:64px;line-height:1.08;color:#dfe7e3;}
+body.theme-doom #hookMedia .cap .c2{display:block;font-family:'DCinzel',serif;font-weight:700;font-size:92px;line-height:1.05;color:#eafff2;margin-top:8px;text-shadow:0 0 18px rgba(61,255,143,.8),0 0 44px rgba(61,255,143,.4);}
+body.theme-doom #hookMedia .credit{color:#6f7f79;font-family:'DOswald',sans-serif;margin-top:24px;font-size:22px;letter-spacing:.08em;}
+/* 자막: 검은 강철판 + 초록 테 */
+body.theme-doom #capL .capbox{background:rgba(8,16,12,.88);border:2px solid rgba(61,255,143,.55);color:#eef5f1;box-shadow:0 0 24px rgba(61,255,143,.22);}
+body.theme-doom #capL .capbox .kr{color:#7dffb0;}
+/* 마무리 스티커: 강철판 + 금 꺾쇠 대신 금 띠 */
+body.theme-doom #endStk{background:linear-gradient(165deg,#1b2622 0%,#0c1310 55%,#141e1a 100%);border-radius:6px;
+  box-shadow:0 0 0 2px rgba(201,211,207,.5),0 22px 60px rgba(0,0,0,.6),0 0 80px rgba(61,255,143,.28);}
+body.theme-doom #endStk:before{inset:14px;border:2px solid rgba(61,255,143,.5);border-radius:0;}
+body.theme-doom #endStk .tape{width:190px;height:12px;top:-6px;border-radius:0;transform:translateX(-50%);background:linear-gradient(90deg,#8a6a24,#e2c06a,#8a6a24);box-shadow:0 0 10px rgba(201,162,74,.5);}
+body.theme-doom #endStk .l1{font-family:'DCinzel',serif;font-size:58px;color:#e6efe9;}
+body.theme-doom #endStk .l2{font-family:'DCinzel',serif;font-style:normal;font-size:50px;color:#9dffc4;text-shadow:0 0 14px rgba(61,255,143,.5);}
+body.theme-doom #endStk .l3{color:#c9a24a;}
+body.theme-doom #endStk .hlw{background:linear-gradient(transparent 60%,rgba(61,255,143,.35) 60%,rgba(61,255,143,.35) 92%,transparent 92%);}
+/* 형광펜: 어두운 카드라 곱하기 대신 빛(screen)으로 얹는다(record.py) — 검은 바탕 + 초록 획 */
+body.theme-doom.hlmode{background:#000 !important;}
+body.theme-doom .hl{stroke:rgba(61,255,143,.42);}
+body.theme-doom .hlk{stroke:#1f8f50;}
+body.theme-doom .hlk2{stroke:#17733f;}

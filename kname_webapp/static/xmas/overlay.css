@@ -1,0 +1,42 @@
+/* 영상 오버레이(tools/video/overlay.html)의 크리스마스 테마 — body.theme-xmas 일 때만. 2026-12-07 */
+@font-face{font-family:'XCinzel';src:url(cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;}
+@font-face{font-family:'XCinzel';src:url(cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;}
+@font-face{font-family:'XFell';src:url(im-fell-english-latin-400-italic.woff2) format('woff2');font-style:italic;}
+#snowL{display:none;}
+body.theme-xmas #snowL{display:block;pointer-events:none;}
+body.theme-xmas #snowL .sn{position:absolute;inset:-40px;background-image:url(snow.svg);background-repeat:repeat;}
+body.theme-xmas #snowL .sn.a{background-size:520px 520px;opacity:.75;}
+body.theme-xmas #snowL .sn.b{background-size:300px 300px;opacity:.55;filter:blur(.6px);}
+/* 훅: 따뜻한 촛불 톤 + 가장자리 어둡게 + 빛망울 */
+body.theme-xmas #hookMedia .shade{background:
+  radial-gradient(ellipse 70% 50% at 50% 34%,rgba(255,200,140,0) 35%,rgba(70,15,15,.62) 100%),
+  linear-gradient(180deg,rgba(255,160,70,.14),rgba(150,40,30,.22));}
+body.theme-xmas #hookMedia .shade:after{content:'';position:absolute;inset:0;background:
+  radial-gradient(circle at 10% 12%,rgba(255,200,120,.55) 0,rgba(255,200,120,0) 5%),
+  radial-gradient(circle at 90% 8%,rgba(255,200,120,.45) 0,rgba(255,200,120,0) 4%),
+  radial-gradient(circle at 84% 52%,rgba(255,190,110,.35) 0,rgba(255,190,110,0) 4.5%),
+  radial-gradient(circle at 14% 58%,rgba(255,190,110,.30) 0,rgba(255,190,110,0) 4%);}
+body.theme-xmas #hookMedia .capbox{left:66px;right:66px;top:1090px;border-radius:10px;padding:58px 44px 36px;
+  background:radial-gradient(ellipse at 50% 40%,#f9eed3 0%,#f0deb4 62%,#dcc08a 100%);
+  box-shadow:0 26px 80px rgba(0,0,0,.55),0 0 90px rgba(255,180,90,.25),inset 0 0 50px rgba(110,70,20,.30);}
+body.theme-xmas #hookMedia .capbox:before{inset:16px;border:3px solid rgba(184,137,47,.9);border-radius:4px;box-shadow:inset 0 0 0 7px rgba(240,224,186,.85),inset 0 0 0 10px rgba(184,137,47,.5);}
+body.theme-xmas .holly{position:absolute;top:-34px;width:150px;height:112px;background:url(holly.svg) no-repeat center/contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));}
+body.theme-xmas .holly.l{left:-26px;transform:rotate(-16deg);}
+body.theme-xmas .holly.r{right:-26px;transform:scaleX(-1) rotate(-16deg);}
+body.theme-xmas #hookMedia .eye{position:relative;font-family:'XCinzel',serif;font-weight:600;font-size:30px;letter-spacing:.32em;color:#a87a26;margin-bottom:14px;}
+body.theme-xmas #hookMedia .cap{font-family:'XCinzel',serif;font-weight:700;font-size:78px;line-height:1.08;color:#3a140f;letter-spacing:0;}
+body.theme-xmas #hookMedia .cap .c1{display:block;white-space:nowrap;font-family:'XCinzel',serif;font-weight:700;font-size:60px;line-height:1.08;color:#3a140f;}
+body.theme-xmas #hookMedia .cap .c2{display:block;font-family:'XFell',serif;font-style:italic;font-weight:400;font-size:96px;line-height:1.05;color:#7d1a1a;margin-top:6px;}
+body.theme-xmas #hookMedia .credit{color:#8a6a45;margin-top:22px;font-size:22px;}
+/* 자막: 와인빛 판 + 금테 */
+body.theme-xmas #capL .capbox{background:rgba(42,10,14,.86);border:2px solid rgba(184,137,47,.7);color:#f7ecd6;}
+body.theme-xmas #capL .capbox .kr{color:#f2c76a;}
+/* 마무리 스티커: 양피지 + 금테 + 붉은 리본 */
+body.theme-xmas #endStk{background:radial-gradient(ellipse at 50% 40%,#f9eed3 0%,#f0deb4 62%,#dcc08a 100%);border-radius:10px;
+  box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 70px rgba(255,180,90,.22),inset 0 0 40px rgba(110,70,20,.28);}
+body.theme-xmas #endStk:before{inset:14px;border:2.5px solid rgba(184,137,47,.9);border-radius:4px;box-shadow:inset 0 0 0 6px rgba(240,224,186,.85),inset 0 0 0 8px rgba(184,137,47,.5);}
+body.theme-xmas #endStk .tape{width:190px;height:40px;top:-20px;border-radius:3px;background:linear-gradient(180deg,#c42a33,#8e1a22);box-shadow:0 3px 6px rgba(0,0,0,.3);}
+body.theme-xmas #endStk .l1{font-family:'XCinzel',serif;font-size:58px;color:#3a140f;}
+body.theme-xmas #endStk .l2{font-family:'XFell',serif;font-size:58px;color:#7d1a1a;}
+body.theme-xmas #endStk .l3{color:#8e1d22;}
+body.theme-xmas #endStk .hlw{background:linear-gradient(transparent 58%,rgba(226,195,122,.75) 58%,rgba(226,195,122,.75) 92%,transparent 92%);}

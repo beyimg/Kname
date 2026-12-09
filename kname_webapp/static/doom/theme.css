@@ -1,0 +1,63 @@
+/* "둠스데이" 테마 — 영상 전용(/demo?theme=doom). 2026-12-09
+   개봉 홍보물의 톤(검정에 가까운 짙은 에메랄드, 초록 창빛, 금·은 포인트)만 빌린다.
+   공식 로고·전용 글꼴·포스터·마스크/코스튬·캐릭터 그림은 쓰지 않는다. 창·불티 SVG 는 직접 그린 것. */
+@font-face{font-family:'DCinzel';src:url(cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;}
+@font-face{font-family:'DCinzel';src:url(cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;}
+@font-face{font-family:'DOswald';src:url(oswald-latin-500-normal.woff2) format('woff2');font-weight:500;}
+@font-face{font-family:'DOswald';src:url(oswald-latin-700-normal.woff2) format('woff2');font-weight:700;}
+:root{--g1:#3dff8f;--g2:#1f9a55;--gold:#c9a24a;--silver:#c9d3cf;--steel:#7f8f89;}
+html,body{background:#030806 !important;}
+body:before{content:'';position:fixed;left:50%;top:-6vh;width:120vw;height:78vh;transform:translateX(-50%);pointer-events:none;z-index:0;
+  background:url(window.svg) no-repeat center top/auto 100%;opacity:.42;filter:blur(1.2px) saturate(1.1);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 35%,transparent 92%);}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    url(motes.svg) 0 0/260px 260px,
+    linear-gradient(168deg,transparent 30%,rgba(90,255,160,.10) 40%,transparent 50%),
+    linear-gradient(192deg,transparent 36%,rgba(90,255,160,.08) 44%,transparent 54%),
+    radial-gradient(ellipse 90% 55% at 50% 18%,rgba(40,170,95,.38) 0%,rgba(10,50,28,.25) 45%,rgba(0,0,0,0) 75%),
+    radial-gradient(ellipse 120% 60% at 50% 110%,rgba(10,40,24,.9),rgba(0,0,0,0) 70%);}
+.wrap{position:relative;z-index:1;}
+
+/* 카드: 검은 강철판 + 은테 + 초록 발광 */
+.flipper{box-shadow:0 0 0 1px rgba(201,211,207,.35),0 24px 60px rgba(0,0,0,.8),0 0 80px rgba(61,255,143,.28) !important;}
+#shareCard,.card-back-inner{
+  background-color:#0d1512 !important;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%,rgba(61,255,143,.16),rgba(61,255,143,0) 70%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,rgba(0,0,0,0) 1px 3px),
+    linear-gradient(165deg,#1b2622 0%,#0c1310 55%,#141e1a 100%) !important;
+  background-size:100% 100% !important;background-repeat:no-repeat !important;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.7);}
+.inset-border{inset:10px !important;border:1.5px solid rgba(201,211,207,.55) !important;border-radius:2px !important;
+  box-shadow:inset 0 0 0 3px rgba(13,21,18,.9),inset 0 0 0 4.2px rgba(61,255,143,.45),0 0 12px rgba(61,255,143,.15);}
+/* 모서리 금속 꺾쇠 */
+#shareCard:before,#shareCard:after{content:'';position:absolute;top:6px;width:30px;height:30px;z-index:4;pointer-events:none;
+  border-top:3px solid var(--gold);filter:drop-shadow(0 0 4px rgba(201,162,74,.5));}
+#shareCard:before{left:6px;border-left:3px solid var(--gold);}
+#shareCard:after{right:6px;border-right:3px solid var(--gold);}
+
+.eyebrow{font-family:'DCinzel',serif !important;font-weight:600 !important;color:var(--gold) !important;letter-spacing:2.6px !important;font-size:9.5px !important;}
+.orig-name{font-family:'DOswald',sans-serif;font-style:normal !important;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--steel);}
+.translit-kr{color:#dfe7e3 !important;}
+.kn-kr{color:#f2fff7 !important;text-shadow:0 0 10px rgba(61,255,143,.75),0 0 26px rgba(61,255,143,.35);}
+.kn-hj{color:var(--gold) !important;}
+.kn-rom{font-family:'DOswald',sans-serif !important;font-style:normal !important;color:var(--steel) !important;letter-spacing:1px;}
+.romanized{font-family:'DOswald',sans-serif !important;font-weight:700;font-size:17px !important;letter-spacing:3px !important;text-transform:uppercase;color:var(--silver) !important;}
+.divider{position:relative;width:96px !important;height:1px !important;background:linear-gradient(90deg,transparent,var(--g1) 30%,var(--g1) 70%,transparent) !important;margin:18px 0 !important;box-shadow:0 0 8px rgba(61,255,143,.8);}
+.divider:after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);background:var(--g1);box-shadow:0 0 8px var(--g1);}
+.meaning{font-family:'DCinzel',serif !important;font-weight:600;font-style:normal !important;color:#dfe7e3 !important;font-size:15.5px !important;line-height:1.45 !important;}
+.native-tag,.meaning-detail{color:var(--steel) !important;}
+.brand{font-family:'DOswald',sans-serif !important;font-weight:500 !important;color:#5f6f69 !important;letter-spacing:2.5px !important;text-transform:uppercase;}
+.flip-hint{font-family:'DOswald',sans-serif !important;color:#6f7f79 !important;letter-spacing:1px;}
+.listen{color:var(--steel) !important;}
+/* 도장: 초록 금속 원판 */
+.seal{border:0 !important;border-radius:50% !important;width:40px !important;height:40px !important;right:22px !important;bottom:18px !important;
+  background:radial-gradient(circle at 36% 30%,#3fbf78 0%,#16643a 55%,#0a3520 100%) !important;color:#e9f7ee !important;opacity:1 !important;
+  box-shadow:0 0 0 2px rgba(201,211,207,.5),0 0 14px rgba(61,255,143,.45),inset 0 0 0 3px rgba(0,0,0,.25);}
+/* 뒷면·아래 판 */
+.back-section-label,.reason-eyebrow{font-family:'DCinzel',serif !important;color:var(--gold) !important;}
+.bt-name,.back-surname,.bg-mean,.k-syl{color:#dfe7e3 !important;}
+.back-divider{background:linear-gradient(90deg,transparent,var(--g1),transparent) !important;}
+.reason-section,.seo-cta,.li-item{background:#0d1512 !important;border-color:rgba(201,211,207,.3) !important;color:#dfe7e3 !important;}
+.reason-section *{color:#dfe7e3 !important;}

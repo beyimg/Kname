@@ -11,6 +11,8 @@
      틱톡 UI 가 가리는 위 180px·아래 420px·오른쪽 150px 은 비운다. -->
 <link rel="stylesheet" href="/static/fonts.css">
 <link rel="stylesheet" href="/static/notoserifkr.css">
+<link rel="stylesheet" href="/static/xmas/overlay.css">
+<link rel="stylesheet" href="/static/doom/overlay.css">
 <style>
   :root{
     --ink:#1a1a1a; --ink-soft:#6e6e6e; --ink-faint:#a8a8a8; --paper:#f9f4e7; --card:#fdfbf5;
@@ -59,6 +61,16 @@
   .hl{stroke:var(--hl);stroke-linecap:round;fill:none;}
   /* 형광펜 레이어(#hlL): 따로 찍어 영상에 **곱하기(multiply)** 로 얹는다 — 종이는 노랗게 물들고 글자는 검게 남는다(진짜 형광펜).
      반투명 노랑을 그냥 얹으면 글자가 누렇게 떠서 가짜 티가 난다. 질감은 SVG 필터(잉크 줄무늬 + 가장자리 번짐). */
+  /* 마무리 스티커(2026-11-26): 카드와 같은 종이 + 노란 마스킹테이프 */
+  #endStk{position:absolute;left:110px;right:110px;top:1300px;background:rgba(253,251,245,.97);border-radius:26px;padding:44px 40px 36px;text-align:center;
+          box-shadow:0 18px 40px rgba(60,45,20,.16),0 2px 6px rgba(60,45,20,.10);transform-origin:50% 60%;}
+  #endStk:before{content:'';position:absolute;inset:13px;border:2px solid rgba(26,26,26,.14);border-radius:18px;pointer-events:none;}
+  #endStk .tape{position:absolute;top:-18px;left:50%;width:150px;height:38px;transform:translateX(-50%) rotate(2.5deg);background:rgba(255,214,80,.55);border-radius:4px;}
+  #endStk .l1{position:relative;font-family:var(--serif);font-weight:700;font-size:66px;line-height:1.08;color:var(--ink);}
+  #endStk .l2{position:relative;font-family:var(--serif);font-style:italic;font-size:54px;line-height:1.2;color:var(--ink);margin-top:16px;}
+  #endStk .l3{position:relative;font-family:var(--sans);font-size:27px;letter-spacing:.28em;text-transform:uppercase;color:var(--marker);margin-top:20px;}
+  #endStk .e{font-family:'Noto Color Emoji';font-style:normal;font-weight:400;}
+  #endStk .hlw{background:linear-gradient(transparent 58%,rgba(255,214,80,.55) 58%,rgba(255,214,80,.55) 92%,transparent 92%);padding:0 6px;}
   body.hlmode{background:#fff;}
   body.hlmode .layer:not(#hlL){display:none !important;}
   .hlk{stroke:#ffe14a;stroke-linecap:round;fill:none;}
@@ -85,6 +97,8 @@
 <div class="layer" id="sticky"><canvas id="noteCv" width="1080" height="1920"></canvas></div>
 <div class="layer draw" id="drawB"><svg id="svgB" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg></div>
 <div class="layer draw" id="drawR"><svg id="svgR" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg></div>
+<div class="layer" id="endL"><div id="endStk"><div class="tape"></div><div class="l1">Send this to <span class="hlw">a fan</span> <span class="e">💌</span></div><div class="l2">Try your name too! <span class="e">✨</span></div><div class="l3"><span class="e">🔗</span> link in bio</div></div></div>
+<div class="layer" id="snowL"><div class="sn a"></div><div class="sn b"></div></div>
 <div class="layer" id="capL"><div class="capbox" id="capTxt"></div></div>
 <div class="layer full" id="outro">
   <div class="big" id="outBig" style="font-style:normal;font-size:150px;"></div>
@@ -193,7 +207,7 @@
     });
   }
 
-  var F = { ul: [], braces: [], labels: [], hl: [], nameUl: [] }, B = { rows: [], surname: [], msents: [] }, Rn = { hangul: null, chips: [], intro: [] };
+  var F = { ul: [], braces: [], labels: [], hl: [], nameUl: [], map: [] }, B = { rows: [], surname: [], msents: [] }, Rn = { hangul: null, chips: [], intro: [] };
   var NOTE = null;                                                   // 포스트잇 자리(렌더 px) {x,y,w,h,tilt}
   // ── 포스트잇 종이(오프스크린): 앞면(결·접착 띠·물음표) / 뒷면(민무늬, 조금 밝음)
   var PAPER = null;
@@ -310,8 +324,22 @@
       } else {
         $('hmImg').style.backgroundImage = 'url("' + S.hook.media.url + '")';
       }
-      $('hmCap').innerHTML = wrapWords(S.hook.media.caption || '');
+      var capT = S.hook.media.caption || '';
+      if(S.theme && capT.indexOf('|') >= 0){                                 // 테마: "이름’s|Korean name?" 두 줄(2026-12-07)
+        var cp = capT.split('|');
+        $('hmCap').innerHTML = '<span class="c1">' + wrapWords(cp[0]) + '</span><span class="c2">' + wrapWords(cp[1]) + '</span>';
+      } else $('hmCap').innerHTML = wrapWords(capT.replace('|', ' '));
       $('hmCredit').textContent = S.hook.media.credit || '';
+    }
+    if(S.theme){
+      document.body.classList.add('theme-' + S.theme);
+      var cb = document.querySelector('#hookMedia .capbox');
+      if(cb && S.hook.media && S.hook.media.cap_top) cb.style.top = S.hook.media.cap_top + 'px';   // 얼굴을 가리지 않게 편마다(2026-12-09)
+      if(cb && !cb.querySelector('.holly,.cn')){
+        if(S.theme === 'doom') ['tl', 'tr', 'bl', 'br'].forEach(function(k){ var h = document.createElement('div'); h.className = 'cn ' + k; cb.appendChild(h); });   // 금속 꺾쇠
+        else ['l', 'r'].forEach(function(k){ var h = document.createElement('div'); h.className = 'holly ' + k; cb.appendChild(h); });
+        if(S.hook.media && S.hook.media.eyebrow){ var e = document.createElement('div'); e.className = 'eye'; e.textContent = S.hook.media.eyebrow; cb.insertBefore(e, $('hmCap')); }
+      }
     }
     $('epTx').textContent = S.ep || '';
     $('outBig').innerHTML = '<span class="w">' + S.outro.big + '</span>';
@@ -326,6 +354,14 @@
       (lf.meaningLines && lf.meaningLines.length ? lf.meaningLines : (lf.meaning ? [lf.meaning] : [])).forEach(function(r){ F.hl.push(highlight($('hF'), r)); });
       F.ul = lf.kr.map(function(r){ return underline(svg, r, 3); });
       var boxes = lf.kr.map(scaled), nS = S.nSurname || 0, groups = [];
+      // 이름/성 매칭 밑줄(2026-10-26): "The first name 셀레나 becomes 세나, and the last name 고메스 becomes 고" 를 말할 때
+      // 음차 줄의 낱말 / 한국 이름의 글자 묶음 아래에 노란 형광펜 밑줄. 박자는 C.result.map (record.py).
+      F.map = [];
+      ((C.result && C.result.map) || []).forEach(function(m){
+        var it = null;
+        if(m.kind === 'tl' && lf.tl && lf.tl[m.from] && lf.tl[m.to]) it = hlUnder($('hF'), lf.tl[m.from], lf.tl[m.to], 8, 16);
+        F.map.push({ it: it, t: m.t, dur: Math.max(.35, m.dur || .5), g: (m.kind === 'name' ? m.g : undefined) });   // name 은 F.nameUl[g](성/이름 묶음 밑줄)를 쓴다
+      });
       if(nS > 0) groups.push({ from: 0, to: nS - 1, label: 'last name' });
       groups.push({ from: nS, to: boxes.length - 1, label: 'first name' });
       var yB = Math.min.apply(null, boxes.map(function(b){ return b[1]; })) - 22;
@@ -387,8 +423,8 @@
       v = vis(t, T.start - 1, hookEnd, .01, .4);
       setLayer($('hookMedia'), v); setLayer($('hook'), 0);
       if(v > 0){
-        var p = clamp((t + 1) / (hookEnd + 1));
-        $('hmImg').style.transform = 'scale(' + (1 + .09 * p) + ')';
+        var p = clamp(t / Math.max(.5, hookEnd));                         // 첫 프레임부터 확대·이동(민우님 2026-11-08)
+        $('hmImg').style.transform = 'translateY(' + (-1.6 * p) + '%) scale(' + (1.04 + .16 * p) + ')';
         words($('hmCap'), t, -9, 0, 0);                                     // 캡션은 첫 프레임부터 완성된 채로(민우님 2026-10-24: 떠오르는 연출 없음)
         sig.push('hm', q(v), q(p), q(t));
       }
@@ -419,9 +455,17 @@
       // 성/이름 브레이스: 한국어 세그먼트("서.", "태이.")를 말하는 순간에 그린다
       var koParts = C.names ? C.names.parts.filter(function(p){ return /[가-힣]/.test(p.file || '') || p.ko; }) : [];
       var starts = (C.names && C.names.koStarts) ? C.names.koStarts : [];
+      var mapP = {};                                                 // 매칭 밑줄 진행도(성/이름 묶음별) — names 장면의 같은 밑줄과 겹치면 더 그려진 쪽
+      F.map.forEach(function(m){
+        var p = (t - m.t) / m.dur;
+        if(m.it) drawTo(m.it, p, hsig);
+        if(m.g !== undefined) mapP[m.g] = Math.max(mapP[m.g] === undefined ? -1 : mapP[m.g], p);
+      });
       F.nameUl.forEach(function(b, i){
         var a = starts[i] !== undefined ? starts[i] : (C.names ? C.names.t + i * 1.5 : T.say + 2 + i);
         var p = (t - a) / .5, lp = easeOut((t - a - .2) / .3);
+        if(!C.names){ p = -1; lp = 0; }                                // 짧은 판: names 장면 없음 — 라벨·브레이스 없이 매칭 밑줄만
+        if(mapP[i] !== undefined) p = Math.max(p, mapP[i]);
         drawTo(b, p, hsig); F.labels[i].style.opacity = lp; sig.push(q(lp));
       });
       // 한 줄 뜻 형광펜: 목소리가 실제로 시작되는 순간부터 문장 길이에 맞춰
@@ -494,6 +538,30 @@
       sig.push('cap', capI, q(capV));
     }
     setLayer($('capL'), capV);
+    // ── 마무리 스티커: 한마디 시작과 함께 살짝 튀어나오듯 붙는다(0.32s, 약간 넘쳤다가 제자리)
+    if(S.endSticker && C.why){
+      var ea = C.why.t - .15, ep = clamp((t - ea) / .32);
+      if(ep > 0){
+        var es = ep < 1 ? (.86 + .2 * easeOut(ep) - .06 * Math.sin(Math.PI * ep)) : 1;
+        $('endStk').style.transform = 'rotate(' + (-1.6 - 1.2 * (1 - ep)).toFixed(3) + 'deg) scale(' + es.toFixed(4) + ')';
+        setLayer($('endL'), Math.min(1, ep * 1.6)); sig.push('es', q(ep));
+      } else setLayer($('endL'), 0);
+    } else setLayer($('endL'), 0);
+    // ── 눈(테마): 화면 전체에 천천히 내린다
+    if(S.theme === 'doom'){                                               // 초록 불티: 천천히 위로 떠오른다(2026-12-09)
+      setLayer($('snowL'), 1);
+      var ma = document.querySelector('#snowL .a'), mb = document.querySelector('#snowL .b');
+      ma.style.backgroundPosition = (Math.sin(t * .4) * 14).toFixed(1) + 'px ' + (-t * 28).toFixed(1) + 'px';
+      mb.style.backgroundPosition = (60 + Math.sin(t * .6 + 1) * 10).toFixed(1) + 'px ' + (-t * 46).toFixed(1) + 'px';
+      sig.push('mo', q(t));
+    }
+    if(S.theme === 'xmas'){
+      setLayer($('snowL'), 1);
+      var sa = document.querySelector('#snowL .a'), sb = document.querySelector('#snowL .b');
+      sa.style.backgroundPosition = (Math.sin(t * .5) * 18).toFixed(1) + 'px ' + (t * 70).toFixed(1) + 'px';
+      sb.style.backgroundPosition = (40 + Math.sin(t * .8 + 1) * 12).toFixed(1) + 'px ' + (t * 130).toFixed(1) + 'px';
+      sig.push('sn', q(t));
+    }
     // ── 아웃트로
     v = vis(t, T.outro, T.outro + 60, .35, 1);
     setLayer($('outro'), v);

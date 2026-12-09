@@ -1,0 +1,64 @@
+/* 크리스마스 · 마법 학교 영화 분위기 테마(영상 전용, /demo?theme=xmas 가 결과 페이지 iframe 에 넣는다).
+   특정 작품의 로고·문장(紋章)·전용 글꼴·캐릭터 그림은 쓰지 않는다 — 양피지, 금박, 촛불, 눈, 호랑가시나무, 밀랍 봉인만.
+   2026-12-07: 민우님이 첫 샘플(밤하늘+와인빛 배경, 금테 양피지 카드)로 확정. 성 배경·찢긴 양피지 판은 보류. */
+@font-face{font-family:'XCinzel';src:url(cinzel-latin-500-normal.woff2) format('woff2');font-weight:500;}
+@font-face{font-family:'XCinzel';src:url(cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;}
+@font-face{font-family:'XCinzel';src:url(cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;}
+@font-face{font-family:'XFell';src:url(im-fell-english-latin-400-normal.woff2) format('woff2');font-style:normal;}
+@font-face{font-family:'XFell';src:url(im-fell-english-latin-400-italic.woff2) format('woff2');font-style:italic;}
+
+:root{
+  --ink:#2b1a10; --ink-soft:#6b4a30; --ink-faint:#9a7a55;
+  --gold:#b8892f; --gold-hi:#e2c37a; --crimson:#7d1a1a;
+  --bg:#120d14;
+}
+html,body{background:radial-gradient(ellipse 120% 70% at 50% 38%,#4a1717 0%,#24101a 45%,#0c1222 100%) fixed !important;}
+/* 눈송이 두 겹 + 촛불 빛망울 */
+body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url(snow.svg),url(snow.svg);background-size:220px 220px,140px 140px;background-position:0 0,70px 40px;opacity:.55;}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 12% 14%,rgba(255,196,110,.30) 0,rgba(255,196,110,0) 6%),
+    radial-gradient(circle at 86% 10%,rgba(255,196,110,.26) 0,rgba(255,196,110,0) 5%),
+    radial-gradient(circle at 78% 88%,rgba(255,170,90,.22) 0,rgba(255,170,90,0) 7%),
+    radial-gradient(circle at 20% 92%,rgba(255,196,110,.20) 0,rgba(255,196,110,0) 6%);}
+.wrap{position:relative;z-index:1;}
+
+/* 양피지 카드 */
+.flipper{box-shadow:0 0 0 1px rgba(184,137,47,.55),0 22px 60px rgba(0,0,0,.65),0 0 90px rgba(255,180,90,.20) !important;}
+#shareCard,.card-back-inner{
+  background-color:#f1e2bf !important;
+  background-image:url(../paper-grain.png),radial-gradient(ellipse at 50% 42%,#f9eed3 0%,#f0deb4 58%,#d8bb84 100%) !important;
+  box-shadow:inset 0 0 38px rgba(110,70,20,.32);}
+.inset-border{inset:11px !important;border:1.5px solid rgba(184,137,47,.9) !important;border-radius:2px !important;
+  box-shadow:inset 0 0 0 3px rgba(240,224,186,.9),inset 0 0 0 4.2px rgba(184,137,47,.55);}
+/* 위 두 모서리 호랑가시나무 */
+#shareCard:before,#shareCard:after{content:'';position:absolute;top:4px;width:62px;height:47px;z-index:4;pointer-events:none;
+  background:url(holly.svg) no-repeat center/contain;filter:drop-shadow(0 1px 1px rgba(60,30,10,.35));}
+#shareCard:before{left:2px;transform:rotate(-18deg);}
+#shareCard:after{right:2px;transform:scaleX(-1) rotate(-18deg);}
+
+.eyebrow{font-family:'XCinzel',serif !important;font-weight:600 !important;color:var(--gold) !important;letter-spacing:2.6px !important;font-size:9.5px !important;}
+.orig-name{font-family:'XFell',serif;color:var(--ink-soft);}
+.translit-kr{color:var(--ink) !important;}
+.kn-kr{color:#3a140f !important;text-shadow:0 1px 0 rgba(255,240,200,.6);}
+.kn-hj{color:#9a7234 !important;}
+.kn-rom{font-family:'XFell',serif !important;color:var(--ink-faint) !important;}
+.romanized{font-family:'XCinzel',serif !important;font-weight:600;font-size:16.5px !important;letter-spacing:1.6px !important;color:#3b2416 !important;}
+.divider{position:relative;width:86px !important;height:1px !important;background:linear-gradient(90deg,transparent,#b8892f 28%,#b8892f 72%,transparent) !important;margin:18px 0 !important;}
+.divider:after{content:'\2726';position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);color:#b8892f;font-size:10px;line-height:1;background:#f0dfb7;padding:0 5px;}
+.meaning{font-family:'XFell',serif !important;font-style:italic;color:#3b2416 !important;font-size:18.5px !important;}
+.native-tag,.meaning-detail{color:var(--ink-soft) !important;}
+.brand{font-family:'XCinzel',serif !important;font-weight:600 !important;color:#9a7a55 !important;letter-spacing:2px !important;}
+.flip-hint{font-family:'XCinzel',serif !important;color:#9a7a55 !important;}
+.listen{color:#9a7a55 !important;}
+/* 밀랍 봉인 */
+.seal{border:0 !important;border-radius:50% !important;width:40px !important;height:40px !important;right:22px !important;bottom:18px !important;
+  background:radial-gradient(circle at 36% 30%,#c23a3f 0%,#8e1d22 55%,#5e1013 100%) !important;color:#f3d79c !important;opacity:1 !important;
+  box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.16),inset 0 0 0 5px rgba(255,255,255,.06);}
+/* 뒷면(이유) 카드 */
+.back-section-label,.reason-eyebrow{font-family:'XCinzel',serif !important;color:var(--gold) !important;}
+.back-divider{background:linear-gradient(90deg,transparent,#b8892f,transparent) !important;}
+/* 카드 아래 이어지는 판(이유 섹션 등)도 양피지로 */
+.reason-section,.seo-cta,.li-item{background-color:#f1e2bf !important;
+  background-image:url(../paper-grain.png),radial-gradient(ellipse at 50% 42%,#f9eed3 0%,#f0deb4 58%,#d8bb84 100%) !important;border-color:rgba(184,137,47,.6) !important;}

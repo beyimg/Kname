@@ -85,6 +85,8 @@ TEMPO_BY_SCENE = {'input': 1.1, 'hook': 1.0, 'result': 1.0}           # 장면�
 EN_VOICE = os.environ.get('KNAME_EN_VOICE', 'danbi')          # 기본: 한국어와 같은 목소리(민우님 결정 2026-10-04)
 ENGINE = 'google'                                                      # 서버가 알려준다: google | elevenlabs
 GAP = 0.12                                                            # (구버전 호환)
+END_STICKER = True                                                    # 짧은 판 마무리(민우님 2026-11-26): 맛보기(뒷면·WHY 컷)·"Curious why…" 없이 앞면에 스티커 캡션 + 한마디
+END_LINE = "Send this to a fan, and try your name too! Link in bio."        # 스티커 문구: Send this to a fan 💌 / Try your name too! ✨ / 🔗 link in bio (overlay.html #endStk)
 SHORT_WHY = "Curious what each syllable means, and why this name? The full story is on the website. Link in the caption, and try your name too!"   # 짧은 판 마무리(2026-10-24): 결과 페이지 링크는 게시물 본문에
 CAP_Y = {'back': 1440}                                                            # 장면 → 자막 상단 y(px). 기본 1290
 GAP_IN, GAP_COMMA, GAP_END = 0.08, 0.2, 0.42                          # 문장 안 조각 사이 / 쉼표·대시 뒤 / 문장이 끝난 뒤 쉼(초)
@@ -1116,11 +1118,25 @@ def phrase_split(text, min_words=8):
     return [a if a.endswith(',') else a + ',', b]
 
 
-def short_result(d, full_en, stage=''):
-    """결과 장면(2026-10-25/26, 긴 판·짧은 판 공통): 외국 이름을 한국어로 쓴 것(음차) → 이름/성이 각각 무엇이 되는지 → 한국식 이름.
-    "Selena Gomez's name, written in Korean, is 셀레나 고메스. And turned into a Korean name, it becomes 고세나.
-     The first name 셀레나 becomes 세나, and the last name 고메스 becomes 고."  tl=True 조각은 '이름 발음'이 아니다(글자 떠오르기·밑줄·소리 키움 제외)."""
+RESULT_NAME_FIRST = True                                              # 결과 장면 순서(민우님 2026-11-26): 한국 이름 먼저 → 본명·음차 → 성/이름 매칭. False 면 옛 순서(음차 → 이름 → 매칭)
+
+
+THEME = ''       # 대본 'theme' — 'xmas' 면 결과 페이지·오버레이에 크리스마스 테마(2026-12-07)
+HOOK_CAP_TOP = 0  # 대본 'hook_cap_top' — 테마 훅 카드의 위치(px, 1920 기준). 얼굴을 가리면 내린다(2026-12-09)
+HOOK_EYEBROW = ''  # 대본 'hook_eyebrow' — 테마 훅 카드 위 작은 줄(예: ✦ HARRY POTTER ✦)
+INTRO_TL = ''    # 대본 'intro_tl' — "Written in Korean, that's" 대신(2026-11-29)
+REAL_NAME = ''   # 대본 'real_name' — 변환 입력과 다르게 소개할 본명(발리식 이름 Nyoman Ayu Carmenita 등, 2026-11-29)
+
+
+def short_result(d, full_en, stage='', pron='Her'):
+    """결과 장면(긴 판·짧은 판 공통). 2026-11-26 순서(RESULT_NAME_FIRST):
+    "Chiquita's Korean name is, 박리나. Her real name is Riracha Phondechaphiphat. Written in Korean, that's 리라차 폰데차피팟.
+     The first name 리라차 becomes 리나, and the last name 폰데차피팟 becomes 박."
+    예명이 없으면 "Olivia Rodrigo's Korean name is, 오온비. Her name, written in Korean, is 올리비아 로드리고. The first name …"
+    옛 순서(2026-10-26): 음차 → "And turned into a Korean name, it becomes 고세나" → 매칭.
+    tl=True 조각은 '이름 발음'이 아니다(글자 떠오르기·밑줄·소리 키움 제외)."""
     kn = ko(d['full_hangul'], prev='이 사람의 한국 이름은', fx=KO_NAME_FX)
+    who = stage or full_en
     tf = d.get('translit_full') or ''
     if not tf:
         return ([f"{stage}'s real name is {full_en}."] if stage else []) + [{'text': f"{(stage and 'The') or full_en + chr(39) + 's'} Korean name is", 'pause': GAP_ELLIPSIS}, kn]
@@ -1134,13 +1150,18 @@ def short_result(d, full_en, stage=''):
     if last_tr:
         piece += [{'text': 'and the last name', 'pause': GAP_IN}, dict(ko(last_tr, prev='성은'), tl=True, pause=GAP_IN), 'becomes',
                   dict(ko(d['surname'], prev='성은', full=d['full_hangul'], idx=0, stretch=KO_WORD_STRETCH), tl=True, end=True)]
-    piece = [p for p in piece]
     for p in piece:
         if isinstance(p, dict) and p.get('pause') is None:
             p.pop('pause', None)
     kn_end = dict(kn, end=True)                                        # 이름 뒤에 문장이 이어지므로 문장 끝 쉼
+    if RESULT_NAME_FIRST:
+        head = [{'text': f"{who}'s Korean name is,", 'pause': GAP_ELLIPSIS}, kn_end]
+        if stage:
+            intro = [f"{pron} real name is {REAL_NAME or full_en}.", {'text': INTRO_TL or "Written in Korean, that's", 'pause': 0.15}, tl]
+        else:
+            intro = [{'text': f"{pron} name, written in Korean, is", 'pause': 0.15}, tl]
+        return head + intro + piece
     tail = [{'text': "And turned into a Korean name, it becomes", 'pause': GAP_ELLIPSIS}, kn_end]
-    # 이름/성 설명은 이름 공개 뒤에(민우님 2026-10-26)
     if stage:
         return [f"{stage}'s real name is {full_en}.", {'text': "Written in Korean, that's", 'pause': 0.15}, tl] + tail + piece
     return [{'text': f"{full_en}'s name, written in Korean, is", 'pause': 0.15}, tl] + tail + piece
@@ -1182,11 +1203,11 @@ def build_lines(d, first, last, args):
     # "…is… 문범준" 에서 떼어진다) → 성/이름 형광펜 밑줄 → 한 줄 뜻 형광펜 → 뒷면("왜 그 뜻인지 보여줄게") → 마무리
     stage = (getattr(args, 'stage_name', '') or '').strip()         # 예명(Lady Gaga). 있으면 훅·결과는 예명으로, 입력 장면에서 본명을 소개한다(2026-10-13)
     who = stage or full_en
-    lines['hook'] = [f"What's {who}'s Korean name?", {'text': "Let's find out!", 'mood': 'bright'}]   # 마지막 한마디는 신나게(민우님 2026-10-12)
+    lines['hook'] = [f"What's {who}'s Korean name?"]               # "Let's find out!" 뺌(민우님 2026-11-08: 첫 2초 이탈 — 바로 카드로)
     # 예명이면 결과 화면에서 본명을 먼저 소개한다(입력 장면은 없앰 — 시간 단축, 민우님 2026-10-14)
     pron = {'f': 'Her', 'm': 'His'}.get(getattr(args, 'sex_key', 'f'), 'The')
     # (옛 결과 문장 "X's Korean name is" 는 short_result 가 음차 없는 이름에서만 쓴다)
-    lines['result'] = short_result(d, full_en, stage)                  # 긴 판도 같은 결과 문장(민우님 2026-10-26): 음차(셀레나 고메스) → 한국 이름(고세나)
+    lines['result'] = short_result(d, full_en, stage, pron=pron)                  # 긴 판도 같은 결과 문장(민우님 2026-10-26): 음차(셀레나 고메스) → 한국 이름(고세나)
     if n_s:
         lines['names'] = ["In Korea, the last name comes first. So", ko(d['surname'], prev='성은', full=d['full_hangul'], idx=0, stretch=KO_WORD_STRETCH),
                           'is the last name, and', ko(given_ko, prev='이름은'), 'is the first.']
@@ -1224,7 +1245,7 @@ def build_lines(d, first, last, args):
             lines['names'] = short_names(d, first, last)               # "Selena became 세나, and Gomez became 고."(옵션)
         else:
             lines.pop('names', None)
-        lines['why'] = {'text': args.why_line or SHORT_WHY, 'mood': 'bright'}
+        lines['why'] = {'text': args.why_line or (END_LINE if END_STICKER else SHORT_WHY), 'mood': 'bright'}
         return short_repeat(lines) if args.repeat_name else lines
     lines['why'] = {'text': args.why_line or "Curious why this name? Check the link in bio to see how it was chosen, and try your own name too. Thank you!", 'mood': 'bright'}   # mood=bright: 밝고 활기찬 테이크를 고른다. 댓글 유도는 접음(민우님 2026-10-11: 자기 이름을 댓글에 달 사람은 없다)
     return lines
@@ -1372,9 +1393,9 @@ async def record(name, sex_key, P, workdir):
     q = {'names': f'{name}:{sex_key}', 'hold': P['hold'], 'sayat': P['sayat'], 'saydur': f'{P["saydur"]:.2f}',
          'back': P['back'], 'reason': P['reason'], 'reason2': P['reason2'], 'rviews': P['rviews'], 'type': P['type'],
          'filled': P['filled'], 'typesec': P['typesec'], 'typepre': P['typepre'], 'backend': 1 if P.get('backend') else 0,
-         'say': 0, 'gap': 0.4, 'intro': f'{name}?', 'card': P['hook'], 'outro': '' if P.get('tease') else 'What’s your name?', 'zoom': 3,   # 짧은 판은 앞면 카드로 끝난다(문구 없음)
+         'say': 0, 'gap': 0.4, 'intro': f'{name}?', 'card': P['hook'], 'outro': '' if (P.get('tease') or P.get('endsticker')) else 'What’s your name?', 'zoom': 3,   # 짧은 판은 앞면 카드로 끝난다(문구 없음)
          'direct': 1 if P.get('direct') else 0, 'veil': ','.join(f'{v:.3f}' for v in (P.get('veil') or [])),
-         'tease': P.get('tease', 0), 'teasehold': P.get('teasehold', 0), 'flip': P.get('flip', 0.35), 'tlat': f"{P.get('tlat', 0):.3f}"}
+         'tease': P.get('tease', 0), 'teasehold': P.get('teasehold', 0), 'flip': P.get('flip', 0.35), 'tlat': f"{P.get('tlat', 0):.3f}", 'theme': THEME}
     url = f'{BASE_URL}/demo?' + urllib.parse.urlencode(q)
     events, frames = [], []
     fdir = os.path.join(workdir, 'cap'); os.makedirs(fdir, exist_ok=True)
@@ -1444,6 +1465,11 @@ async def render_overlay(script, T, cues, layout, n_frames, workdir, hook_media)
             await pg.route(f'{BASE_URL}/__overlay/media*', lambda route: route.fulfill(body=media_bytes, content_type=ctype))
             script['hook']['media']['url'] = f'{BASE_URL}/__overlay/media{ext}'
         await pg.goto(f'{BASE_URL}/__overlay/overlay.html', wait_until='networkidle')
+        script['theme'] = THEME
+        if THEME and script['hook'].get('media') and HOOK_EYEBROW:
+            script['hook']['media']['eyebrow'] = HOOK_EYEBROW
+        if THEME and script['hook'].get('media') and HOOK_CAP_TOP:
+            script['hook']['media']['cap_top'] = HOOK_CAP_TOP
         await pg.evaluate('([s, t, c, l]) => window.setup(s, t, c, l)', [script, T, cues, layout])
         await asyncio.sleep(0.3)
         hook_end = T['type'] - 0.2
@@ -1539,6 +1565,16 @@ def main():
             print(f'대본을 썼습니다: {args.script} — 고친 뒤 같은 명령을 다시 실행하면 그 대본으로 영상을 만듭니다.')
             return
         doc = json.load(open(args.script, encoding='utf-8'))
+        if doc.get('real_name'):
+            globals()['REAL_NAME'] = doc['real_name']
+        if doc.get('intro_tl'):
+            globals()['INTRO_TL'] = doc['intro_tl']
+        if doc.get('theme'):
+            globals()['THEME'] = doc['theme']
+        if doc.get('hook_eyebrow'):
+            globals()['HOOK_EYEBROW'] = doc['hook_eyebrow']
+        if doc.get('hook_cap_top'):
+            globals()['HOOK_CAP_TOP'] = int(doc['hook_cap_top'])
         if doc.get('stage_name') and not args.stage_name:
             # 대본의 예명을 명령줄 대신 쓴다 — lines 가 없는 대본(2026-10-21)은 코드 문구를 쓰므로 여기서 다시 만들어야 훅·결과에 예명이 들어간다
             args.stage_name = doc['stage_name']
@@ -1558,12 +1594,12 @@ def main():
                             print(f'  (대본 [{k}] 말줄임표 제거: {v[i]["text"]!r} + 뜸 {GAP_ELLIPSIS}s)')
             lines = keep
             if not any(isinstance(p, dict) and p.get('tl') for p in (lines.get('result') or []) if isinstance(lines.get('result'), list)):
-                lines['result'] = short_result(d, f'{first} {last}'.strip(), (args.stage_name or '').strip())   # 옛 대본의 결과 문장은 새 카드 문장(음차 → 이름)으로(2026-10-26)
+                lines['result'] = short_result(d, f'{first} {last}'.strip(), (args.stage_name or '').strip(), pron={'f': 'Her', 'm': 'His'}.get(args.sex_key, 'The'))   # 옛 대본의 결과 문장은 새 카드 문장(음차 → 이름)으로(2026-10-26)
             if args.short:                                        # 짧은 판: 긴 판 대본을 그대로 써도 성/이름·뒷면은 빼고, 옛 'link in bio' 마무리는 짧은 판 문구로
                 lines.pop('names', None); lines.pop('back', None)
                 w = lines.get('why'); wt = (w.get('text') if isinstance(w, dict) else w) or ''
-                if not args.why_line and (not wt or 'link in bio' in wt.lower()):
-                    lines['why'] = {'text': SHORT_WHY, 'mood': 'bright'}
+                if not args.why_line and (END_STICKER or not wt or 'link in bio' in wt.lower()):
+                    lines['why'] = {'text': END_LINE if END_STICKER else SHORT_WHY, 'mood': 'bright'}
                 if args.repeat_name:
                     short_repeat(lines)
                 if args.became:
@@ -1613,7 +1649,7 @@ def main():
     if 'hook' in N:
         # 훅 사진은 첫 마디("What's X's Korean name?")까지만. "Let's find out!" 은 다음 카드가 뜨는 위로 이어진다(기다림을 절반으로, 2026-10-12).
         first_part = N['hook']['parts'][0][1] if N['hook'].get('parts') else nd.get('hook', 0)
-        hook = max(0.3, HOOK_SILENT + first_part + 0.1)
+        hook = max(0.3, HOOK_SILENT + first_part - 0.3)              # 질문이 끝나기 직전에 카드로(민우님 2026-11-08: 전환을 더 빨리)
         hook_end = HOOK_SILENT + nd.get('hook', 0)                   # 훅 나레이션이 끝나는 시각
         card_est = hook + 0.55                                        # 다음 카드가 뜨는 시각 어림(인트로 0.3 + 로드 ~0.25)
         after_hook = max(0.1, hook_end - card_est + 0.1)              # 다음 나레이션은 훅 나레이션이 끝난 뒤에
@@ -1635,10 +1671,11 @@ def main():
             if isinstance(sp, dict) and sp.get('lang') and sp.get('tl'):
                 if not tlat:
                     tlat = max(0.05, tt + v0 - 0.20)                  # 음차 줄은 그 말(첫 tl 조각)을 하기 0.2s 전에 떠오른다
-            elif isinstance(sp, dict) and sp.get('lang'):
+            elif isinstance(sp, dict) and sp.get('lang') and not veil:
                 n_syl = max(1, len(re.findall(r'[가-힣]', sp['text']))); slot = (v1 - v0) / n_syl
                 veil = [max(0.0, tt + v0 + i * slot - 0.20) for i in range(n_syl)]   # 글자는 소리보다 0.2s 먼저 떠오른다(0.42s 전환이라 소리 때 또렷해진다)
-                break
+            if veil and tlat:
+                break                                                 # 이름이 먼저 나와도(2026-11-26 순서) 음차 줄 시각까지 찾는다
             tt += dd + (gaps[j] if j < len(gaps) else 0)
     sayat = r_at + nd['result'] + 1.0                                 # (발음은 result 안에 있다 — 데모의 발음 자리는 비워 둔다)
     t_names = r_at + nd['result'] + 0.35
@@ -1649,7 +1686,13 @@ def main():
          'hold': hold, 'back': back, 'reason': 0, 'reason2': 0, 'rviews': 1, 'backend': 1 if back else 0,
          'type': args.type, 'filled': args.filled, 'tail': max(args.why_secs, nd['why'] + 0.5),
          'direct': direct, 'veil': veil, 'tlat': tlat}
-    if args.short:                                                    # 짧은 판: 뒷면·이유 화면을 tease 초씩 컷으로 보이고 앞면으로. 마무리 나레이션은 맛보기 시작과 함께
+    t_why = None
+    if args.short and END_STICKER:                                    # 짧은 판 새 마무리(2026-11-26): 앞면 그대로, 뜻 다음에 스티커 + 한마디, 맛보기 없음
+        t_why = t_meaning + nd.get('meaning', 0) + 0.45
+        P['hold'] = t_why + nd['why'] + 1.3
+        P['tease'] = 0; P['endsticker'] = 1; P['tail'] = 0.2
+        script['tease'] = False; script['endSticker'] = True
+    elif args.short:                                                  # 짧은 판(옛): 뒷면·이유 화면을 tease 초씩 컷으로 보이고 앞면으로. 마무리 나레이션은 맛보기 시작과 함께
         P['tease'] = args.tease; P['flip'] = args.flip
         P['teasehold'] = max(0.5, nd['why'] - 4 * (args.tease + args.flip)) + 1.2   # 맛보기(뒤집기 4번 + 컷 3번 + 앞면 복귀) 뒤, 나레이션이 끝나고 앞면에 1.2초 더
         script['flip'] = args.flip
@@ -1680,6 +1723,7 @@ def main():
                           'nohl': isinstance(sp, dict) and bool(sp.get('nohl')), 'end': isinstance(sp, dict) and bool(sp.get('end')),
                           'pause': isinstance(sp, dict) and sp.get('pause') is not None, 'mtail': isinstance(sp, dict) and bool(sp.get('mtail')), 'hl': (sp.get('hl') if isinstance(sp, dict) else None),
                           'tl': isinstance(sp, dict) and bool(sp.get('tl')),
+                          'extra': isinstance(sp, dict) and bool(sp.get('extra')),   # 뜻 뒤에 붙인 덧말(재미있는 사실) — 형광펜 박자에서 뺀다(2026-12-07)
                           'text': (sp.get('text', '') if isinstance(sp, dict) else sp)})
             tt += dd + (gaps[j] if j < len(gaps) else 0)
         c = {'t': t, 'dur': nd[k], 'v0': N[k]['v0'], 'parts': parts,
@@ -1692,6 +1736,24 @@ def main():
     put('hook', HOOK_SILENT)                                          # 훅: 사진 위 1초 무음 뒤 한마디
     put('input', T['card'] + INPUT_AT)
     put('result', R + r_at); put('names', R + t_names); put('meaning', R + t_meaning)
+    if 'result' in cues:                                              # 이름/성 매칭 밑줄 박자(2026-10-26): 음차 낱말·한국 이름 묶음을 말하는 순간
+        tf = d.get('translit_full') or ''; ftr = d.get('translit') or tf.split(' ')[0]
+        ltr = tf[len(ftr):].strip() if tf.startswith(ftr) else ''
+        nf = len(ftr.split()); nl = len(ltr.split()); n_s = len(d['surname'] or '') if d.get('surname') else 0
+        mp = []
+        for p_, sp in zip(cues['result']['parts'], lines['result']):
+            if not (isinstance(sp, dict) and sp.get('lang') and sp.get('tl')):
+                continue
+            tx = sp['text']; ent = {'t': p_['t'] + p_['v0'], 'dur': max(0.3, p_['v1'] - p_['v0'])}
+            if tx == ftr and tx != tf:
+                mp.append(dict(ent, kind='tl', **{'from': 0, 'to': nf - 1}))
+            elif ltr and tx == ltr:
+                mp.append(dict(ent, kind='tl', **{'from': nf, 'to': nf + nl - 1}))
+            elif tx == d['given']:
+                mp.append(dict(ent, kind='name', g=1 if n_s else 0, **{'from': n_s, 'to': len(d['full_hangul']) - 1}))
+            elif n_s and tx == d['surname']:
+                mp.append(dict(ent, kind='name', g=0, **{'from': 0, 'to': n_s - 1}))
+        cues['result']['map'] = mp
     if args.short and 'names' in cues and d.get('surname'):           # 짧은 판은 이름을 먼저 말하지만, 오버레이 브레이스는 [성, 이름] 순이다
         ps = [p for p in cues['names']['parts'] if p['ko'] and not p.get('nohl')]
         sn = [p['t'] + p['v0'] for p in ps if p['text'] == d['surname']]; gv = [p['t'] + p['v0'] for p in ps if p['text'] != d['surname']]
@@ -1701,10 +1763,11 @@ def main():
         if kp:
             cues['say'] = {'t': kp['t'], 'dur': kp['dur'], 'v0': kp['v0'], 'v1': kp['v1'], 'parts': [], 'koStarts': []}
     if 'meaning' in cues:                                             # 형광펜: 뜻 문장을 말하는 순간
-        mp = cues['meaning']['parts']                                  # 한국어 이름 뒤의 뜻풀이 조각들 전체 구간
+        mp = [p for p in cues['meaning']['parts'] if not p.get('extra')] or cues['meaning']['parts']   # 한국어 이름 뒤의 뜻풀이 조각들 전체 구간(덧말 제외)
         k0 = min(max([i for i, p in enumerate(mp) if p['ko']] or [0]) + 1, len(mp) - 1)   # 한국어 조각이 없으면 도입구('And it has a meaning:') 다음부터
         cues['meaning']['hlAt'] = mp[k0]['t'] + mp[k0]['v0']; cues['meaning']['hlDur'] = (mp[-1]['t'] + mp[-1]['v1']) - cues['meaning']['hlAt']
-    put('back', T['back'] + 0.9)
+    if 'back' in T:                                                   # 맛보기가 없는 판(2026-11-26 스티커 마무리)엔 뒷면 표시가 없다
+        put('back', T['back'] + 0.9)
     if 'back' in cues:                                                # 뒷면 형광펜: 성씨 문장이 있을 때만 성씨 줄을 칠하고, 문장이 읽히는 시간만큼 천천히 쓸어간다
         bp = cues['back']['parts']
         ko_i = [i for i, p_ in enumerate(bp) if p_['ko'] and not p_.get('nohl')]
@@ -1720,13 +1783,16 @@ def main():
             cues['back']['snDur'] = max(1.0, (b_['t'] + b_['v1']) - (a_['t'] + a_['v0']))
             cues['back']['snRank'] = any('most common' in bp[j]['text'] for j in range(ko_i[0], end_i + 1))   # 순위 문장을 읽으면 카드의 그 문장도 칠한다(2026-10-17)
         cues['back']['tail'] = [{'t': p_['t'] + p_['v0'], 'dur': max(0.5, p_['v1'] - p_['v0']), 'text': p_.get('hl') or p_['text']} for p_ in bp if p_.get('mtail') and (p_.get('hl') or p_['text'])]   # 설명문 문장 형광펜(2026-10-17): 원문 문장(hl)에 긋는다
-    if args.short:
+    if args.short and t_why is not None:
+        put('why', R + t_why)                                         # 스티커와 함께(앞면 그대로)
+        T['outro'] = total + 100
+    elif args.short:
         put('why', T['back'])                                         # 맛보기(뒷면 컷)와 함께 시작
         T['outro'] = total + 100                                      # 전면 아웃트로 카드 없음 — 앞면 카드에서 끝난다
     else:
         put('why', T['outro'] + 0.2)
     script['backKeys'] = []
-    script['captions'] = [] if args.no_captions else caption_lines(cues, skip=('hook',) if args.short else ('why', 'hook'))   # 훅 캡션 카드가 이미 글을 보여준다; 짧은 판은 마무리 말도 자막으로
+    script['captions'] = [] if args.no_captions else caption_lines(cues, skip=('hook', 'why') if (args.short and t_why is not None) else (('hook',) if args.short else ('why', 'hook')))   # 훅 캡션 카드가 이미 글을 보여준다; 짧은 판은 마무리 말도 자막으로
     for cp in script['captions']:                                      # 장면별 자막 높이(화면 속 내용을 덜 가리는 자리)
         cp['y'] = CAP_Y.get(cp.pop('scene'), 1290)
 
@@ -1754,7 +1820,8 @@ def main():
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(seq, '%05d.jpg'),
            '-framerate', str(FPS), '-i', os.path.join(hl, '%05d.png'),
            '-framerate', str(FPS), '-i', os.path.join(ov, '%05d.png'), '-i', mix_path,
-           '-filter_complex', '[0:v]format=gbrp[b];[1:v]format=gbrp[h];[b][h]blend=all_mode=multiply:shortest=1,format=rgba[m];'
+           '-filter_complex', f'[0:v]format=gbrp[b];[1:v]format=gbrp[h];[b][h]blend=all_mode={"screen" if THEME == "doom" else "multiply"}:shortest=1,format=rgba[m];'   # 어두운 테마는 형광펜을 빛(screen)으로(2026-12-09)
+                              
                               '[m][2:v]overlay=0:0:format=auto:eof_action=endall,format=yuv420p[v]',
            '-map', '[v]', '-map', '3:a', '-c:a', 'copy',
            '-t', f'{n / FPS:.3f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-r', str(FPS),
