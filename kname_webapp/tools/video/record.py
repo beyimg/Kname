@@ -434,10 +434,13 @@ def ko_synthesize(sp, ndir):
 
 def _ko_synthesize(sp, ndir):
     text, frame = sp['text'], sp['frame']
+    # 캐시 이름에 목소리를 넣는다 — 안 그러면 다른 목소리(Bin 등)로 바꿔도 예전 Danbi 테이크를 그대로 쓴다(2026-12-09). 기본 목소리는 옛 이름 그대로.
+    _v = sp.get('voice') or KO_VOICE
+    vtag = '' if _v in ('', 'ko-KR-Chirp3-HD-Aoede') else f'|v={_v}'
     if sp.get('full') and len(text) == 1 and KO_SYL_FROM_FULL:       # (옛 대본의 full/idx 는 KO_SYL_FROM_FULL 이 꺼져 있으면 무시)
         fullp = ko_synthesize({'text': sp['full'], 'frame': '이 사람의 한국 이름은', 'voice': sp.get('voice')}, ndir)
         if fullp:
-            key = hashlib.sha1(f"{sp['full']}|{sp['idx']}|{KO_SYL_STRETCH}|{KO_SYL_MIN}".encode('utf-8')).hexdigest()[:16]
+            key = hashlib.sha1(f"{sp['full']}|{sp['idx']}|{KO_SYL_STRETCH}|{KO_SYL_MIN}{vtag}".encode('utf-8')).hexdigest()[:16]
             raw = syllable_from_full(fullp, sp['full'], int(sp['idx']), ndir, key)
             if raw:
                 v0, v1 = voiced_span(raw); ln = max(0.05, v1 - v0)
@@ -448,13 +451,13 @@ def _ko_synthesize(sp, ndir):
                 print(f'  ko [{text}] {ln * stretch:.2f}s ← {sp["full"]} 전체 발음의 {int(sp["idx"]) + 1}번째 글자')
                 return final
     takes = [f.format(p=frame, t=text) for f in (KO_FRAMES_SYL if len(re.findall(r'[가-힣]', text)) == 1 else KO_FRAMES)]
-    final = os.path.join(ndir, 'ko_' + hashlib.sha1(('|'.join(takes) + text + f'|s{KO_SYL_STRETCH}|m{KO_SYL_MIN}|w{1.0 if sp.get("fx") else KO_WORD_STRETCH}|x{sp.get("stretch")}|g06|v2|asr3').encode('utf-8')).hexdigest()[:16] + '.mp3')
+    final = os.path.join(ndir, 'ko_' + hashlib.sha1(('|'.join(takes) + text + f'|s{KO_SYL_STRETCH}|m{KO_SYL_MIN}|w{1.0 if sp.get("fx") else KO_WORD_STRETCH}|x{sp.get("stretch")}|g06|v2|asr3' + vtag).encode('utf-8')).hexdigest()[:16] + '.mp3')
     if os.path.exists(final):
         return final
     n_syl = max(1, len(re.findall(r'[가-힣]', text)))
 
     def fetch(takes):
-        paths = [os.path.join(ndir, hashlib.sha1((t + '|ko-KR|full').encode('utf-8')).hexdigest()[:16] + '.mp3') for t in takes]
+        paths = [os.path.join(ndir, hashlib.sha1((t + '|ko-KR|full' + vtag).encode('utf-8')).hexdigest()[:16] + '.mp3') for t in takes]
         need = [(t, p) for t, p in zip(takes, paths) if not os.path.exists(p)]
         if need:
             res = http_json(f'{PROD}/api/narrate', {'lines': [{'text': t, 'lang': 'ko-KR', 'voice': sp.get('voice', KO_VOICE)} for t, _ in need]}, timeout=240)
