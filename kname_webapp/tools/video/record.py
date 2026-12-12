@@ -1192,6 +1192,36 @@ def short_repeat(lines):
     return lines
 
 
+# 이름(한글)이 그대로 흔한 한국어 낱말이기도 한 경우 — (낱말의 한자 또는 None(고유어), 영어 뜻).
+# 이름의 한자가 낱말의 한자와 같으면 뜻이 겹치므로 말하지 않는다. 순우리말 이름(is_native)은 이미 그 뜻으로 소개하므로 뺀다. (민우님 2026-12-12)
+NAME_WORDS = {
+    '신비': ('神祕', '"mystery"'), '소망': ('所望', '"hope"'), '희망': ('希望', '"hope"'), '소원': ('所願', '"a wish"'),
+    '은혜': ('恩惠', '"grace"'), '지혜': ('智慧', '"wisdom"'), '예지': ('叡智', '"foresight"'), '지성': ('知性', '"intellect"'),
+    '미소': ('微笑', '"a smile"'), '수정': ('水晶', '"crystal"'), '진주': ('眞珠', '"pearl"'), '보배': ('寶貝', '"treasure"'),
+    '다정': ('多情', '"warm-hearted"'), '영원': ('永遠', '"forever"'), '유리': ('琉璃', '"glass"'), '인정': ('人情', '"kindness"'),
+    '정의': ('正義', '"justice"'), '자유': ('自由', '"freedom"'), '평화': ('平和', '"peace"'), '우주': ('宇宙', '"the universe"'),
+    '태양': ('太陽', '"the sun"'), '은하': ('銀河', '"the galaxy"'), '미래': ('未來', '"the future"'), '행복': ('幸福', '"happiness"'),
+    '진심': ('眞心', '"sincerity"'), '성실': ('誠實', '"diligence"'), '주연': ('主演', '"the lead role"'), '수영': ('水泳', '"swimming"'),
+    '지구': ('地球', '"the Earth"'), '도전': ('挑戰', '"a challenge"'), '세상': ('世上', '"the world"'), '천사': ('天使', '"an angel"'),
+    '영웅': ('英雄', '"a hero"'), '보석': ('寶石', '"a jewel"'), '하늘': (None, '"the sky"'), '바다': (None, '"the sea"'),
+    '구름': (None, '"a cloud"'), '노을': (None, '"the sunset glow"'), '이슬': (None, '"dew"'), '나비': (None, '"a butterfly"'),
+    '소리': (None, '"sound"'), '하나': (None, '"one"'), '보람': (None, '"a sense of reward"'), '슬기': (None, '"wisdom"'),
+    '나래': (None, '"wings"'), '시원': (None, '"refreshing"'), '마음': (None, '"heart"'), '사랑': (None, '"love"'), '기쁨': (None, '"joy"'),
+    '아라': (None, '"the sea"'), '가람': (None, '"a river"'), '초롱': (None, '"a lantern"'),
+}
+
+
+def name_word_extra(d, given_ko):
+    """이름이 다른 뜻의 흔한 낱말이기도 하면 그 영어 뜻(따옴표 포함)을, 아니면 None."""
+    w = NAME_WORDS.get(given_ko or '')
+    if not w or d.get('is_native'):
+        return None
+    hj = ''.join((h.get('hanja') or '') for h in (d.get('hanja_lines') or []))
+    if w[0] and hj == w[0]:
+        return None
+    return w[1]
+
+
 def build_lines(d, first, last, args):
     """장면별 나레이션(2026-10-03 대본). 한국어 글자는 같은 목소리가 한국어 문맥으로 읽는다(ko)."""
     global _ROM_D
@@ -1220,6 +1250,10 @@ def build_lines(d, first, last, args):
         pcs = phrase_split(ms_l.rstrip('.'))
         lines['meaning'] = ["And it has a meaning:", pcs[0]] + pcs[1:]
         lines['meaning'][-1] = lines['meaning'][-1].rstrip('.,') + '.'
+        wx = name_word_extra(d, given_ko)                              # 이름이 그대로 다른 뜻의 낱말이기도 하면(신비 → mystery) 덧말 한 줄(민우님 2026-12-12)
+        if wx:
+            lines['meaning'] += [{'text': 'Fun fact:', 'extra': True}, dict(ko(given_ko, prev='이름은', stretch=KO_WORD_STRETCH), extra=True, nohl=True),
+                                 {'text': f'also means {wx} in Korean.', 'extra': True}]
     # 뒷면: 성씨 한 줄(있을 때만) → 글자별 대표 뜻.  합친 뜻은 meaning 장면에서 이미 말했다.
     back = ["Let me show you why it means that."]
     sl = surname_line(d)
