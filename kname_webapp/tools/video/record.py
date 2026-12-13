@@ -1208,6 +1208,7 @@ NAME_WORDS = {
     '소리': (None, '"sound"'), '하나': (None, '"one"'), '보람': (None, '"a sense of reward"'), '슬기': (None, '"wisdom"'),
     '나래': (None, '"wings"'), '시원': (None, '"refreshing"'), '마음': (None, '"heart"'), '사랑': (None, '"love"'), '기쁨': (None, '"joy"'),
     '아라': (None, '"the sea"'), '가람': (None, '"a river"'), '초롱': (None, '"a lantern"'),
+    '하루': (None, '"a day"'), '상아': ('象牙', '"ivory"'), '구현': ('具現', '"to bring to life"'),
 }
 
 
