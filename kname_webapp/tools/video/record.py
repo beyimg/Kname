@@ -1215,7 +1215,7 @@ NAME_WORDS = {
 def name_word_extra(d, given_ko):
     """이름이 다른 뜻의 흔한 낱말이기도 하면 그 영어 뜻(따옴표 포함)을, 아니면 None."""
     w = NAME_WORDS.get(given_ko or '')
-    if not w or d.get('is_native'):
+    if not w or (d.get('is_native') and not d.get('hanja_lines')):   # 한자 풀이가 있으면 고유어 표시가 있어도 덧말(하루 荷婁)
         return None
     hj = ''.join((h.get('hanja') or '') for h in (d.get('hanja_lines') or []))
     if w[0] and hj == w[0]:
