@@ -420,3 +420,30 @@ html,body{
 @media (prefers-reduced-motion: reduce){
   .form,.flipper{transition:none !important;}
 }
+
+/* 검색 페이지: "Not Sophia?" 입력칸 + 카드 아래 성 입력 폼 (2026-12-18) */
+.seo-find{margin:14px auto 0;max-width:320px;text-align:left;}
+.seo-find-label{display:block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink-faint);font-family:var(--sans);font-weight:500;margin:0 0 6px 2px;}
+.seo-find-row{display:flex;align-items:stretch;background:#fff;border:1px solid #cfc8b8;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(60,50,30,0.06);}
+.seo-find-row:focus-within{border-color:var(--ink);}
+.seo-find-row input{flex:1;min-width:0;border:0;background:transparent;padding:12px 14px;font-size:16px;font-family:var(--serif);color:var(--ink);}
+.seo-find-row input::placeholder{color:#b8b8b8;font-style:italic;}
+.seo-find-row input:focus{outline:none;}
+.seo-find-row button{appearance:none;-webkit-appearance:none;border:0;background:var(--ink);color:#fff;width:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.seo-find-row button svg{width:18px;height:18px;}
+.seo-full .seo-cta-inner{gap:8px;}
+.seo-full .seo-cta-body{margin-bottom:6px;}
+.seo-fields{display:flex;gap:12px;width:100%;text-align:left;}
+.seo-fields .field{flex:1;min-width:0;margin-bottom:6px;}
+.seo-full .field input[type=text]{font-size:16px;}
+.seo-style{width:100%;text-align:left;margin:4px 0 4px;}
+.seo-style[hidden]{display:none;}
+.seo-err{margin:0;font-size:12.5px;color:#c2543c;font-family:var(--sans);}
+.seo-err[hidden]{display:none;}
+.seo-full .seo-cta-btn{width:100%;margin-top:8px;}
+.seo-cta-btn.is-busy{opacity:.75;cursor:progress;}
+.seo-sticky{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;
+  width:calc(100% - 32px);max-width:340px;box-sizing:border-box;text-align:center;text-decoration:none;
+  background:var(--ink);color:#fff;font-family:var(--sans);font-size:14.5px;font-weight:600;letter-spacing:0.2px;
+  padding:14px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(30,25,15,0.28);}
+.seo-sticky[hidden]{display:none;}

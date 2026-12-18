@@ -55,6 +55,17 @@
       <b class="kr">{{ d.given }}</b> ({{ d.given_rom }}){% if d.meaning_short %} &mdash; &ldquo;{{ d.meaning_short }}&rdquo;{% endif %}.
       {% if seo.other %}<span class="seo-other">Looking for {{ d.first_en }} as {{ seo.other.label }}? <a href="{{ seo.other.url }}">See that version &rarr;</a></span>{% endif %}
     </p>
+    {# 남의 이름을 검색해 들어온 사람용(2026-12-18): 사전 이름이면 그 이름 페이지로(무료·성별 맞음), 아니면 입력 화면에 채워 보낸다. JS 없으면 입력 화면으로. #}
+    <form class="seo-find" id="seoFind" action="{{ url_for('index') }}" method="get" role="search">
+      <label class="seo-find-label" for="seoFindName">Not {{ d.first_en }}?</label>
+      <div class="seo-find-row">
+        <input type="text" id="seoFindName" name="first" placeholder="Type your name" maxlength="40"
+               autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+        <button type="submit" aria-label="Find my Korean name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+    </form>
   </div>
   {% endif %}
 
@@ -161,6 +172,49 @@
 
   </div></div>
 
+  {% if seo %}
+  <!-- ── 성까지 넣어 전체 이름 만들기 (검색 페이지에만, 2026-12-18) ──
+       예전엔 공유 버튼들 아래에 홈으로 가는 버튼만 있어(모바일 두 화면 아래) 변환이 3.4%였다.
+       카드 바로 아래에서 성을 받아 /result 로 바로 보낸다(한 번에 변환). 이름은 미리 채워 두고,
+       이름을 바꾸면 이름 스타일(성별) 고르기를 보여준다. -->
+  <form class="seo-cta seo-full" id="seoFull" method="post" action="{{ url_for('result') }}" novalidate>
+    <div class="inset-border"></div>
+    <div class="seo-cta-inner">
+      <div class="seo-cta-eyebrow">This is only half of it</div>
+      <div class="seo-cta-title">Korean names put the family name first &mdash; like <span class="kr">이{{ d.given }}</span>, Lee {{ d.given_rom }}.</div>
+      <div class="seo-cta-body">Add your last name for your <b>full Korean name</b>, with a real Korean surname and its hanja.</div>
+      <div class="seo-fields">
+        <div class="field">
+          <label for="sfFirst">First name</label>
+          <input type="text" id="sfFirst" name="first_name" value="{{ d.first_en }}" data-orig="{{ d.first_en }}"
+                 maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="sfLast">Last name</label>
+          <input type="text" id="sfLast" name="last_name" placeholder="Your last name" maxlength="40"
+                 autocomplete="family-name" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+        </div>
+      </div>
+      <div class="field seo-style" id="sfStyle" hidden>
+        <label id="sfStyleLabel">Name style</label>
+        <div class="seg seg-3" role="radiogroup" aria-labelledby="sfStyleLabel">
+          <input type="radio" id="sf-m" name="sex" value="남" {% if d.sex == '남' %}checked{% endif %}>
+          <label for="sf-m">Masculine</label>
+          <input type="radio" id="sf-f" name="sex" value="여" {% if d.sex != '남' and d.sex != 'other' %}checked{% endif %}>
+          <label for="sf-f">Feminine</label>
+          <input type="radio" id="sf-x" name="sex" value="other" {% if d.sex == 'other' %}checked{% endif %}>
+          <label for="sf-x">Either</label>
+        </div>
+      </div>
+      <p class="seo-err" id="sfErr" hidden>Add your last name to get the full name.</p>
+      <button type="submit" class="btn btn-primary seo-cta-btn" id="sfBtn"><span class="btn-label">Get my full Korean name &rarr;</span></button>
+      <div class="seo-cta-note">Free &middot; no sign-up &middot; takes 10 seconds</div>
+    </div>
+  </form>
+  <!-- 폼이 화면 아래에 있는 동안만 보이는 바닥 버튼 — 누르면 성 칸으로 -->
+  <a class="seo-sticky" id="seoSticky" href="#seoFull" hidden>Add your last name &rarr; full Korean name</a>
+  {% endif %}
+
   <!-- ── 버튼 ─────────────────────────────────────────── -->
   <div class="actions">
     <button class="btn btn-primary" id="shareBtn">
@@ -181,20 +235,6 @@
     </a>
   </div>
   <div class="hint" id="shareHint">Opens your phone&rsquo;s share sheet — Instagram, KakaoTalk, Messages, and more.</div>
-
-  {% if seo %}
-  <!-- ── 성까지 넣어 전체 이름 만들기 (검색 페이지에만) ── -->
-  <div class="seo-cta">
-    <div class="inset-border"></div>
-    <div class="seo-cta-inner">
-      <div class="seo-cta-eyebrow">This is only half of it</div>
-      <div class="seo-cta-title">Korean names come with a family name first &mdash; like <span class="kr">이{{ d.given }}</span>, Lee {{ d.given_rom }}.</div>
-      <div class="seo-cta-body">Add your last name and we&rsquo;ll match it to a real Korean surname, with its own hanja and origin, so you get your <b>full Korean name</b>, not just the given name.</div>
-      <a class="btn btn-primary seo-cta-btn" href="{{ seo.cta_url }}">Get my full Korean name &rarr;</a>
-      <div class="seo-cta-note">Free &middot; no sign-up &middot; takes 10 seconds</div>
-    </div>
-  </div>
-  {% endif %}
 
   <!-- ── 변환 이유 ────────────────────────────────────── -->
   <div class="reason-section">
@@ -483,5 +523,76 @@ window.AUDIO = { full: {{ (d.audio.full or '')|tojson }} };
   renderConversionReason(document.getElementById('reasonBody'), window.REASON);
 })();
 </script>
+{% if seo %}
+<script>
+/* 검색 페이지 입력칸(2026-12-18) */
+(function(){
+  // ① "Not Sophia?" — 사전에 있는 한 단어 이름은 그 이름 페이지로(LLM 0·성별은 사전이 안다).
+  //    사전 밖이면 서버(/name/)가 입력 화면으로 채워 보낸다. 성까지 쳤으면 입력 화면에 둘 다 채운다.
+  var find = document.getElementById('seoFind'), fin = document.getElementById('seoFindName');
+  if(find && fin){
+    find.addEventListener('submit', function(e){
+      var v = fin.value.trim().replace(/\s+/g, ' ');
+      e.preventDefault();
+      if(!v){ fin.focus(); return; }
+      var parts = v.split(' ');
+      if(parts.length === 1){
+        // 원래 모양 그대로(서버가 사전 이름은 소문자 주소로 옮기고, 사전 밖 이름은 입력 화면에 이 모양으로 채운다)
+        location.href = '/name/' + encodeURIComponent(v.charAt(0).toUpperCase() + v.slice(1));
+      } else {
+        location.href = '/?first=' + encodeURIComponent(parts[0]) +
+                        '&last=' + encodeURIComponent(parts.slice(1).join(' ')) + '&focus=last';
+      }
+    });
+  }
+
+  // ② 성 입력 → /result 로 바로 변환
+  var form = document.getElementById('seoFull');
+  if(!form) return;
+  var first = document.getElementById('sfFirst'), last = document.getElementById('sfLast'),
+      style = document.getElementById('sfStyle'), err = document.getElementById('sfErr'),
+      btn = document.getElementById('sfBtn'), label = btn.querySelector('.btn-label'),
+      label0 = label.innerHTML, busy = false;
+  function changedFirst(){ return first.value.trim().toLowerCase() !== (first.dataset.orig || '').toLowerCase(); }
+  first.addEventListener('input', function(){
+    first.classList.remove('is-invalid');
+    if(changedFirst()) style.hidden = false;       // 다른 이름이면 이름 스타일(성별)을 직접 고르게
+  });
+  last.addEventListener('input', function(){ last.classList.remove('is-invalid'); err.hidden = true; });
+  form.addEventListener('submit', function(e){
+    if(busy){ e.preventDefault(); return; }
+    if(!first.value.trim()){ e.preventDefault(); first.classList.add('is-invalid'); first.focus(); return; }
+    // 같은 이름에 성도 없으면 지금 보고 있는 것과 같은 결과 — 성을 넣게 한다
+    if(!last.value.trim() && !changedFirst()){
+      e.preventDefault(); last.classList.add('is-invalid'); err.hidden = false; last.focus(); return;
+    }
+    busy = true;
+    try { sessionStorage.setItem('kname_flip', '1'); } catch(x){}
+    btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true');
+    label.textContent = 'Making your Korean name\u2026';
+  });
+  // 바닥 버튼: 폼이 아직 화면 아래에 있을 때만
+  var sticky = document.getElementById('seoSticky');
+  if(sticky){
+    var tick = function(){
+      var r = form.getBoundingClientRect();
+      sticky.hidden = !(r.top > innerHeight - 40);
+    };
+    window.addEventListener('scroll', tick, { passive: true });
+    window.addEventListener('resize', tick);
+    tick();
+    sticky.addEventListener('click', function(e){
+      e.preventDefault();
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function(){ last.focus({ preventScroll: true }); }, 450);
+    });
+  }
+  // 뒤로 가기(bfcache)로 돌아오면 버튼을 되살린다
+  window.addEventListener('pageshow', function(){
+    busy = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); label.innerHTML = label0;
+  });
+})();
+</script>
+{% endif %}
 </body>
 </html>
